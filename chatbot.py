@@ -1,14 +1,21 @@
+
 import os
+import streamlit as st
 from dotenv import load_dotenv
 from groq import Groq
 
 load_dotenv()
 
-api_key = os.getenv("GROQ_API_KEY")
+# Get API key from Streamlit Cloud Secrets or local .env
+try:
+    api_key = st.secrets["GROQ_API_KEY"]
+except Exception:
+    api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
     raise ValueError(
-        "GROQ_API_KEY not found. Please check your .env file."
+        "GROQ_API_KEY not found. Add it to your local .env "
+        "file or Streamlit Cloud Secrets."
     )
 
 client = Groq(api_key=api_key)
