@@ -167,9 +167,33 @@ st.markdown("""
     font-family: 'Inter', sans-serif;
 }
 
-header[data-testid="stHeader"] {
-    background: #ffffff;
+/* HIDE STREAMLIT MENU AND TOOLBAR */
+
+#MainMenu {
+    display: none !important;
+    visibility: hidden !important;
 }
+
+[data-testid="stToolbar"] {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+header[data-testid="stHeader"] {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+footer {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* SIDEBAR */
 
 section[data-testid="stSidebar"] {
     background: #f3f4f6;
@@ -180,9 +204,13 @@ section[data-testid="stSidebar"] > div {
     background: #f3f4f6;
 }
 
+/* HEADINGS */
+
 h1, h2, h3 {
     color: #202123 !important;
 }
+
+/* BUTTONS */
 
 .stButton > button {
     background: #ffffff;
@@ -199,6 +227,8 @@ h1, h2, h3 {
     color: #2563eb;
 }
 
+/* CHAT MESSAGES */
+
 [data-testid="stChatMessage"] {
     background: #f8f9fb;
     border: 1px solid #edf0f4;
@@ -206,6 +236,8 @@ h1, h2, h3 {
     padding: 16px;
     margin-bottom: 12px;
 }
+
+/* CHAT INPUT */
 
 [data-testid="stChatInput"] {
     background: #ffffff;
@@ -216,6 +248,8 @@ h1, h2, h3 {
 [data-testid="stChatInput"] textarea {
     color: #202123;
 }
+
+/* DIVIDERS */
 
 hr {
     border-color: #e5e7eb;
