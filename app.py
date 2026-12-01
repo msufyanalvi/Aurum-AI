@@ -2,6 +2,7 @@
 import streamlit as st
 import db
 import io
+from pathlib import Path
 
 from chatbot import stream_chat_with_ai
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
@@ -10,12 +11,21 @@ from reportlab.lib.pagesizes import A4
 
 
 # -------------------------------
+# IMAGE SETTINGS
+# -------------------------------
+
+IMAGE_PATH = Path(
+    "images/luffy-gear-five-minimal-wallpaper-hd-818461 (1).jpg"
+)
+
+
+# -------------------------------
 # PAGE SETTINGS
 # -------------------------------
 
 st.set_page_config(
     page_title="Aurum AI",
-    page_icon="🤖",
+    page_icon=str(IMAGE_PATH) if IMAGE_PATH.exists() else "🤖",
     layout="wide"
 )
 
@@ -66,13 +76,10 @@ def load_chat(chat_id):
 
 
 def generate_response():
-
     reply_placeholder = st.empty()
     reply = ""
 
-    for part in stream_chat_with_ai(
-        st.session_state.messages
-    ):
+    for part in stream_chat_with_ai(st.session_state.messages):
         reply += part
         reply_placeholder.markdown(reply + "▌")
 
@@ -93,8 +100,11 @@ def generate_response():
     })
 
 
-def make_pdf(messages):
+# -------------------------------
+# PDF DOWNLOAD FUNCTION
+# -------------------------------
 
+def make_pdf(messages):
     buffer = io.BytesIO()
 
     document = SimpleDocTemplate(
@@ -116,7 +126,6 @@ def make_pdf(messages):
     story.append(Spacer(1, 20))
 
     for message in messages:
-
         role = message["role"].capitalize()
         content = message["content"]
 
@@ -138,7 +147,6 @@ def make_pdf(messages):
         story.append(Spacer(1, 15))
 
     document.build(story)
-
     buffer.seek(0)
 
     return buffer.getvalue()
@@ -245,7 +253,6 @@ with st.sidebar:
             "🗑 Clear Current Chat",
             use_container_width=True
         ):
-
             db.clear_messages(st.session_state.chat_id)
             start_new_chat()
             st.rerun()
@@ -253,7 +260,6 @@ with st.sidebar:
         chat_text = "AURUM AI CONVERSATION\n\n"
 
         for message in st.session_state.messages:
-
             chat_text += (
                 f"{message['role'].upper()}:\n"
                 f"{message['content']}\n\n"
@@ -301,7 +307,6 @@ with st.sidebar:
                 key=f"open_{saved_chat_id}",
                 use_container_width=True
             ):
-
                 load_chat(saved_chat_id)
                 st.rerun()
 
@@ -316,16 +321,12 @@ with st.sidebar:
                 key=f"save_{saved_chat_id}",
                 use_container_width=True
             ):
-
                 if new_title.strip():
-
                     db.rename_chat(
                         saved_chat_id,
                         new_title.strip()
                     )
-
                     st.rerun()
-
                 else:
                     st.warning("Enter a chat name.")
 
@@ -334,7 +335,6 @@ with st.sidebar:
                 key=f"delete_{saved_chat_id}",
                 use_container_width=True
             ):
-
                 db.delete_chat(saved_chat_id)
 
                 if st.session_state.chat_id == saved_chat_id:
@@ -348,46 +348,25 @@ with st.sidebar:
 
 
 # -------------------------------
-# MAIN HEADER
-# -------------------------------
-
-st.markdown("""
-<div style="text-align:center; padding-top:20px;">
-
-    <h1 style="font-size:34px;">
-        Aurum AI
-    </h1>
-
-    <p style="color:#777;">
-        Your intelligent AI assistant
-    </p>
-
-</div>
-""", unsafe_allow_html=True)
-
-
-# -------------------------------
-# WELCOME SCREEN
+# WELCOME SCREEN - ONLY LUFFY IMAGE
 # -------------------------------
 
 if not st.session_state.messages:
 
-    st.markdown("""
-    <div style="text-align:center; padding:60px 15px 35px;">
+    if IMAGE_PATH.exists():
 
-        <div style="font-size:48px; color:#4285f4;">
-            ✦
-        </div>
+        left, center, right = st.columns([1, 2, 1])
 
-        <h2>How can I help you today?</h2>
+        with center:
+            st.image(
+                str(IMAGE_PATH),
+                width=300
+            )
 
-        <p style="color:#777;">
-            Ask a question, explore an idea,
-            or start a conversation.
-        </p>
-
-    </div>
-    """, unsafe_allow_html=True)
+    else:
+        st.warning(
+            "Luffy image not found. Please check the images folder."
+        )
 
 
 # -------------------------------
@@ -401,6 +380,7 @@ for index, message in enumerate(st.session_state.messages):
         st.markdown(message["content"])
 
         # EDIT USER MESSAGE
+
         if message["role"] == "user":
 
             with st.expander("✏️ Edit this message"):
@@ -424,14 +404,12 @@ for index, message in enumerate(st.session_state.messages):
                     if edited_text.strip():
 
                         try:
-
                             db.update_message(
                                 st.session_state.chat_id,
                                 index,
                                 edited_text.strip()
                             )
 
-                            # Keep messages up to edited message
                             st.session_state.messages = (
                                 st.session_state.messages[:index]
                                 + [{
@@ -440,17 +418,16 @@ for index, message in enumerate(st.session_state.messages):
                                 }]
                             )
 
-                            # Generate new AI answer on next rerun
                             st.session_state.pending_regenerate = True
                             st.session_state.last_error = None
 
                             st.rerun()
 
                         except Exception as error:
-
                             st.error(f"Edit failed: {error}")
 
         # REGENERATE LATEST AI RESPONSE
+
         elif message["role"] == "assistant":
 
             is_latest = (
@@ -465,7 +442,6 @@ for index, message in enumerate(st.session_state.messages):
                 ):
 
                     try:
-
                         db.delete_last_assistant_message(
                             st.session_state.chat_id
                         )
@@ -478,7 +454,6 @@ for index, message in enumerate(st.session_state.messages):
                         st.rerun()
 
                     except Exception as error:
-
                         st.error(f"Regeneration failed: {error}")
 
 
@@ -495,7 +470,6 @@ if st.session_state.pending_regenerate:
         with st.spinner("Aurum AI is generating a new response..."):
 
             try:
-
                 generate_response()
                 st.session_state.last_error = None
 
@@ -516,7 +490,6 @@ if st.session_state.pending_regenerate:
 # -------------------------------
 
 if st.session_state.last_error:
-
     st.error(st.session_state.last_error)
 
 
@@ -533,7 +506,6 @@ if user_input:
         st.stop()
 
     if st.session_state.chat_id is None:
-
         st.session_state.chat_id = db.create_chat(
             user_input.strip()[:40]
         )
@@ -561,7 +533,6 @@ if user_input:
         with st.spinner("Aurum AI is thinking..."):
 
             try:
-
                 generate_response()
                 st.session_state.last_error = None
 
