@@ -24,8 +24,8 @@ IMAGE_PATH = Path(
 # -------------------------------
 
 st.set_page_config(
-    page_title="Aurum AI",
-    page_icon=str(IMAGE_PATH) if IMAGE_PATH.exists() else "🤖",
+    page_title="Monkey D. Luffy",
+    page_icon=str(IMAGE_PATH) if IMAGE_PATH.exists() else "🏴‍☠️",
     layout="wide"
 )
 
@@ -120,7 +120,7 @@ def make_pdf(messages):
     story = []
 
     story.append(
-        Paragraph("Aurum AI Conversation", styles["Title"])
+        Paragraph("Monkey D. Luffy Conversation", styles["Title"])
     )
 
     story.append(Spacer(1, 20))
@@ -167,33 +167,9 @@ st.markdown("""
     font-family: 'Inter', sans-serif;
 }
 
-/* HIDE STREAMLIT MENU AND TOOLBAR */
-
-#MainMenu {
-    display: none !important;
-    visibility: hidden !important;
-}
-
-[data-testid="stToolbar"] {
-    display: none !important;
-    visibility: hidden !important;
-}
-
-[data-testid="stDecoration"] {
-    display: none !important;
-}
-
 header[data-testid="stHeader"] {
-    display: none !important;
-    visibility: hidden !important;
+    background: #ffffff;
 }
-
-footer {
-    display: none !important;
-    visibility: hidden !important;
-}
-
-/* SIDEBAR */
 
 section[data-testid="stSidebar"] {
     background: #f3f4f6;
@@ -204,13 +180,9 @@ section[data-testid="stSidebar"] > div {
     background: #f3f4f6;
 }
 
-/* HEADINGS */
-
 h1, h2, h3 {
     color: #202123 !important;
 }
-
-/* BUTTONS */
 
 .stButton > button {
     background: #ffffff;
@@ -227,8 +199,6 @@ h1, h2, h3 {
     color: #2563eb;
 }
 
-/* CHAT MESSAGES */
-
 [data-testid="stChatMessage"] {
     background: #f8f9fb;
     border: 1px solid #edf0f4;
@@ -236,8 +206,6 @@ h1, h2, h3 {
     padding: 16px;
     margin-bottom: 12px;
 }
-
-/* CHAT INPUT */
 
 [data-testid="stChatInput"] {
     background: #ffffff;
@@ -249,10 +217,32 @@ h1, h2, h3 {
     color: #202123;
 }
 
-/* DIVIDERS */
-
 hr {
     border-color: #e5e7eb;
+}
+
+/* Hide Streamlit toolbar and footer where supported */
+
+#MainMenu {
+    display: none !important;
+}
+
+[data-testid="stToolbar"] {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+header[data-testid="stHeader"] {
+    visibility: hidden !important;
+}
+
+footer {
+    display: none !important;
+    visibility: hidden !important;
 }
 
 </style>
@@ -266,7 +256,7 @@ hr {
 with st.sidebar:
 
     st.markdown(
-        "<h2 style='color:#2563eb;'>✦ Aurum AI</h2>",
+        "<h2 style='color:#2563eb;'>🏴‍☠️ Monkey D. Luffy</h2>",
         unsafe_allow_html=True
     )
 
@@ -291,7 +281,7 @@ with st.sidebar:
             start_new_chat()
             st.rerun()
 
-        chat_text = "AURUM AI CONVERSATION\n\n"
+        chat_text = "MONKEY D. LUFFY CONVERSATION\n\n"
 
         for message in st.session_state.messages:
             chat_text += (
@@ -302,7 +292,7 @@ with st.sidebar:
         st.download_button(
             "⬇ Download TXT",
             data=chat_text,
-            file_name="Aurum_AI_Conversation.txt",
+            file_name="Monkey_D_Luffy_Conversation.txt",
             mime="text/plain",
             use_container_width=True
         )
@@ -310,7 +300,7 @@ with st.sidebar:
         st.download_button(
             "📄 Download PDF",
             data=make_pdf(st.session_state.messages),
-            file_name="Aurum_AI_Conversation.pdf",
+            file_name="Monkey_D_Luffy_Conversation.pdf",
             mime="application/pdf",
             use_container_width=True
         )
@@ -501,7 +491,7 @@ if st.session_state.pending_regenerate:
 
     with st.chat_message("assistant"):
 
-        with st.spinner("Aurum AI is generating a new response..."):
+        with st.spinner("Monkey D. Luffy is generating a new response..."):
 
             try:
                 generate_response()
@@ -512,7 +502,7 @@ if st.session_state.pending_regenerate:
                 st.session_state.last_error = str(error)
 
                 st.error(
-                    "Aurum AI could not generate a new response. "
+                    "Monkey D. Luffy could not generate a new response. "
                     "Please try again."
                 )
 
@@ -531,7 +521,7 @@ if st.session_state.last_error:
 # CHAT INPUT
 # -------------------------------
 
-user_input = st.chat_input("Message Aurum AI...")
+user_input = st.chat_input("Message Monkey D. Luffy...")
 
 
 if user_input:
@@ -564,7 +554,7 @@ if user_input:
 
     with st.chat_message("assistant"):
 
-        with st.spinner("Aurum AI is thinking..."):
+        with st.spinner("Monkey D. Luffy is thinking..."):
 
             try:
                 generate_response()
@@ -575,7 +565,7 @@ if user_input:
                 st.session_state.last_error = str(error)
 
                 st.error(
-                    "Aurum AI could not generate a response. "
+                    "Monkey D. Luffy could not generate a response. "
                     "Please check your connection and try again."
                 )
 
