@@ -161,15 +161,19 @@ st.markdown("""
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+/* MAIN APP */
+
 .stApp {
     background: #ffffff;
-    color: #202123;
-    font-family: 'Inter', sans-serif;
+    color: #303030;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 header[data-testid="stHeader"] {
     background: #ffffff;
 }
+
+/* SIDEBAR */
 
 section[data-testid="stSidebar"] {
     background: #f3f4f6;
@@ -180,9 +184,14 @@ section[data-testid="stSidebar"] > div {
     background: #f3f4f6;
 }
 
+/* HEADINGS */
+
 h1, h2, h3 {
     color: #202123 !important;
+    font-family: 'Inter', sans-serif;
 }
+
+/* BUTTONS */
 
 .stButton > button {
     background: #ffffff;
@@ -191,6 +200,7 @@ h1, h2, h3 {
     border-radius: 10px;
     padding: 9px 12px;
     transition: 0.2s;
+    font-family: 'Inter', sans-serif;
 }
 
 .stButton > button:hover {
@@ -199,13 +209,103 @@ h1, h2, h3 {
     color: #2563eb;
 }
 
+/* CHAT MESSAGE AREA */
+
 [data-testid="stChatMessage"] {
-    background: #f8f9fb;
-    border: 1px solid #edf0f4;
-    border-radius: 14px;
-    padding: 16px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 18px 12px;
+    margin-bottom: 8px;
+    font-family: 'Inter', sans-serif;
+    color: #303030;
+}
+
+/* CHAT PARAGRAPHS */
+
+[data-testid="stChatMessage"] p {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    font-weight: 400;
+    letter-spacing: -0.15px;
+    color: #303030;
+    margin-bottom: 14px;
+}
+
+/* CHAT HEADINGS */
+
+[data-testid="stChatMessage"] h1,
+[data-testid="stChatMessage"] h2,
+[data-testid="stChatMessage"] h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+    color: #202123;
+    margin-top: 22px;
     margin-bottom: 12px;
 }
+
+/* BOLD TEXT */
+
+[data-testid="stChatMessage"] strong {
+    font-weight: 700;
+    color: #202123;
+}
+
+/* ITALIC TEXT */
+
+[data-testid="stChatMessage"] em {
+    color: #444444;
+}
+
+/* LISTS */
+
+[data-testid="stChatMessage"] ul,
+[data-testid="stChatMessage"] ol {
+    padding-left: 25px;
+    margin-bottom: 16px;
+}
+
+[data-testid="stChatMessage"] li {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 7px;
+    color: #303030;
+}
+
+/* INLINE CODE */
+
+[data-testid="stChatMessage"] code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    background: #f1f3f5;
+    color: #c7254e;
+    padding: 2px 5px;
+    border-radius: 5px;
+}
+
+/* CODE BLOCKS */
+
+[data-testid="stChatMessage"] pre {
+    background: #f6f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    line-height: 1.6;
+}
+
+/* BLOCKQUOTES */
+
+[data-testid="stChatMessage"] blockquote {
+    border-left: 3px solid #9ca3af;
+    padding-left: 15px;
+    color: #555555;
+}
+
+/* CHAT INPUT */
 
 [data-testid="stChatInput"] {
     background: #ffffff;
@@ -214,14 +314,19 @@ h1, h2, h3 {
 }
 
 [data-testid="stChatInput"] textarea {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
     color: #202123;
 }
+
+/* DIVIDERS */
 
 hr {
     border-color: #e5e7eb;
 }
 
-/* Hide Streamlit toolbar and footer where supported */
+/* HIDE STREAMLIT TOOLBAR AND FOOTER */
 
 #MainMenu {
     display: none !important;
