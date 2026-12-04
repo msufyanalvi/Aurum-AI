@@ -5,9 +5,9 @@ import html
 from pathlib import Path
 from io import BytesIO
 from datetime import datetime
+
 from chatbot import stream_chat_with_ai
 
-# PDF libraries
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -19,19 +19,24 @@ from reportlab.lib.units import inch
 # 1. PAGE SETTINGS
 # ==========================================
 
-IMAGE_PATH = Path("images/luffy-gear-five-minimal-wallpaper-hd-818461 (1).jpg")
+IMAGE_PATH = Path(
+    "images/luffy-gear-five-minimal-wallpaper-hd-818461 (1).jpg"
+)
 
 st.set_page_config(
     page_title="Monkey D. Luffy",
     page_icon=str(IMAGE_PATH) if IMAGE_PATH.exists() else "🏴‍☠️",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 db.initialize_db()
 
+AVATAR = str(IMAGE_PATH) if IMAGE_PATH.exists() else "🏴‍☠️"
+
 
 # ==========================================
-# 2. CUSTOM CSS
+# 2. PROFESSIONAL CSS
 # ==========================================
 
 st.markdown("""
@@ -39,27 +44,48 @@ st.markdown("""
 
 /* Main application */
 .stApp {
-    background-color: #ffffff;
+    background: #ffffff;
     color: #202123;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-family: Inter, Segoe UI, sans-serif;
+}
+
+/* Desktop content width */
+.block-container {
+    max-width: 1150px;
+    padding-top: 2rem;
+    padding-bottom: 6rem;
 }
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-    background-color: #f3f4f6;
-    border-right: 1px solid #e5e7eb;
+    background: #f4f5f7;
+    border-right: 1px solid #e7e7e7;
 }
 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
-    color: #202123;
+[data-testid="stSidebar"] .block-container {
+    padding-top: 1.5rem;
 }
 
-/* Buttons */
+/* Sidebar buttons */
+[data-testid="stSidebar"] .stButton button {
+    text-align: left;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    color: #333333;
+    padding: 9px 12px;
+}
+
+[data-testid="stSidebar"] .stButton button:hover {
+    background: #e7ebf1;
+    color: #2563eb;
+}
+
+/* General buttons */
 .stButton button {
     border-radius: 10px;
     border: 1px solid #e5e7eb;
-    transition: 0.2s ease;
-    font-weight: 500;
+    transition: all 0.2s ease;
 }
 
 .stButton button:hover {
@@ -67,44 +93,85 @@ st.markdown("""
     color: #2563eb;
 }
 
-/* Chat message spacing */
-.chat-row {
-    width: 100%;
-    margin-top: 12px;
-    margin-bottom: 12px;
+/* Assistant chat bubble */
+[data-testid="stChatMessage"] {
+    background: #f5f6f8;
+    border: 1px solid #eeeeef;
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+    gap: 12px;
+}
+
+/* Assistant text */
+[data-testid="stChatMessage"] p {
+    color: #202123;
+    line-height: 1.7;
+    font-size: 15px;
 }
 
 /* User bubble */
 .user-bubble {
-    background-color: #e8f1ff;
-    border: 1px solid #d6e6ff;
-    border-radius: 18px;
-    padding: 13px 17px;
+    background: #eaf2ff;
     color: #172554;
+    border: 1px solid #d8e7ff;
+    border-radius: 19px;
+    border-bottom-right-radius: 5px;
+    padding: 13px 18px;
+    margin: 8px 0;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
     overflow-wrap: anywhere;
+    line-height: 1.7;
+    font-size: 15px;
 }
 
-/* Assistant bubble */
-.assistant-bubble {
-    background-color: #f7f7f8;
-    border: 1px solid #eeeeef;
-    border-radius: 18px;
-    padding: 13px 17px;
-    color: #202123;
-    overflow-wrap: anywhere;
+/* User message column */
+.user-message-column {
+    width: 100%;
 }
 
 /* Chat input */
 [data-testid="stChatInput"] {
-    border-radius: 15px;
+    border: 1px solid #dedede;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
 }
 
-/* Text area */
-textarea {
-    border-radius: 10px !important;
+/* Input focus */
+[data-testid="stChatInput"]:focus-within {
+    border-color: #93b4f5;
 }
 
-/* Hide Streamlit footer and toolbar */
+/* Text inputs */
+.stTextInput input,
+.stTextArea textarea {
+    border-radius: 10px;
+}
+
+/* Welcome screen */
+.welcome-title {
+    text-align: center;
+    color: #202123;
+    font-size: 27px;
+    font-weight: 700;
+    margin-top: 20px;
+}
+
+.welcome-subtitle {
+    text-align: center;
+    color: #777777;
+    font-size: 14px;
+}
+
+/* Dividers */
+hr {
+    border-color: #eeeeee;
+}
+
+/* Hide unnecessary Streamlit elements */
 footer {
     visibility: hidden;
 }
@@ -115,6 +182,23 @@ footer {
 
 [data-testid="stToolbar"] {
     visibility: hidden;
+}
+
+/* Smaller screens */
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .user-bubble {
+        font-size: 14px;
+        padding: 10px 13px;
+    }
+
+    [data-testid="stChatMessage"] {
+        padding: 10px;
+    }
 }
 
 </style>
@@ -134,58 +218,69 @@ if "messages" not in st.session_state:
 if "edit_message_index" not in st.session_state:
     st.session_state.edit_message_index = None
 
-if "last_error" not in st.session_state:
-    st.session_state.last_error = None
-
 
 # ==========================================
 # 4. CHAT FUNCTIONS
 # ==========================================
 
 def start_new_chat():
-    """Create a new conversation."""
 
     new_chat_id = db.create_chat("New Chat")
 
     st.session_state.chat_id = new_chat_id
     st.session_state.messages = []
     st.session_state.edit_message_index = None
-    st.session_state.last_error = None
 
 
 def load_chat(chat_id):
-    """Load a saved conversation."""
 
     st.session_state.chat_id = chat_id
 
     saved_messages = db.get_messages(chat_id)
 
     st.session_state.messages = [
-        {"role": role, "content": content}
+        {
+            "role": role,
+            "content": content
+        }
         for role, content in saved_messages
     ]
 
     st.session_state.edit_message_index = None
-    st.session_state.last_error = None
 
 
 def generate_response():
-    """Generate and save AI response."""
 
     try:
-        with st.chat_message("assistant"):
-            response_placeholder = st.empty()
 
-            full_response = ""
+        # AI response always appears on LEFT
+        with st.columns([5, 1])[0]:
 
-            for part in stream_chat_with_ai(st.session_state.messages):
-                if part:
-                    full_response += str(part)
-                    response_placeholder.markdown(full_response + "▌")
+            with st.chat_message(
+                "assistant",
+                avatar=AVATAR
+            ):
 
-            response_placeholder.markdown(full_response)
+                response_placeholder = st.empty()
+
+                full_response = ""
+
+                for part in stream_chat_with_ai(
+                    st.session_state.messages
+                ):
+
+                    if part:
+
+                        full_response += str(part)
+
+                        response_placeholder.markdown(
+                            full_response + "▌"
+                        )
+
+                response_placeholder.markdown(full_response)
 
         if full_response.strip():
+
             db.save_message(
                 st.session_state.chat_id,
                 "assistant",
@@ -198,21 +293,22 @@ def generate_response():
             })
 
         else:
-            st.session_state.last_error = "AI ne empty response diya."
 
-    except Exception as e:
-        st.session_state.last_error = str(e)
-        st.error(f"AI Error: {e}")
+            st.warning("AI ne empty response diya.")
+
+    except Exception as error:
+
+        st.error(f"AI Error: {error}")
 
 
 # ==========================================
-# 5. TXT DOWNLOAD
+# 5. TXT EXPORT
 # ==========================================
 
 def make_txt(messages):
 
     conversation = "MONKEY D. LUFFY CONVERSATION\n"
-    conversation += "=" * 40 + "\n\n"
+    conversation += "=" * 45 + "\n\n"
 
     for message in messages:
 
@@ -220,13 +316,13 @@ def make_txt(messages):
         content = message["content"]
 
         conversation += f"{role}:\n{content}\n\n"
-        conversation += "-" * 40 + "\n\n"
+        conversation += "-" * 45 + "\n\n"
 
     return conversation
 
 
 # ==========================================
-# 6. PDF DOWNLOAD
+# 6. PDF EXPORT
 # ==========================================
 
 def make_pdf(messages):
@@ -245,63 +341,72 @@ def make_pdf(messages):
     styles = getSampleStyleSheet()
 
     title_style = ParagraphStyle(
-        "CustomTitle",
+        "LuffyTitle",
         parent=styles["Title"],
         fontSize=20,
         textColor=colors.HexColor("#2563eb"),
-        spaceAfter=20
+        spaceAfter=18
     )
 
     user_style = ParagraphStyle(
-        "UserStyle",
+        "UserMessage",
         parent=styles["Normal"],
         fontSize=10,
         leading=15,
         textColor=colors.HexColor("#1d4ed8"),
-        spaceAfter=10
+        spaceAfter=12
     )
 
-    assistant_style = ParagraphStyle(
-        "AssistantStyle",
+    ai_style = ParagraphStyle(
+        "AIMessage",
         parent=styles["Normal"],
         fontSize=10,
         leading=15,
         textColor=colors.HexColor("#202123"),
-        spaceAfter=10
+        spaceAfter=12
     )
 
-    story = []
-
-    story.append(
-        Paragraph("Monkey D. Luffy Conversation", title_style)
-    )
-
-    story.append(
+    story = [
+        Paragraph(
+            "Monkey D. Luffy Conversation",
+            title_style
+        ),
         Paragraph(
             f"Exported: {datetime.now().strftime('%d-%m-%Y %H:%M')}",
             styles["Normal"]
-        )
-    )
-
-    story.append(Spacer(1, 20))
+        ),
+        Spacer(1, 20)
+    ]
 
     for message in messages:
 
-        role = message["role"]
         content = html.escape(message["content"])
-
         content = content.replace("\n", "<br/>")
 
-        if role == "user":
-            heading = "<b>You</b>"
-            style = user_style
-        else:
-            heading = "<b>Monkey D. Luffy AI</b>"
-            style = assistant_style
+        if message["role"] == "user":
 
-        story.append(Paragraph(heading, styles["Normal"]))
-        story.append(Paragraph(content, style))
-        story.append(Spacer(1, 12))
+            story.append(
+                Paragraph("<b>You</b>", styles["Normal"])
+            )
+
+            story.append(
+                Paragraph(content, user_style)
+            )
+
+        else:
+
+            story.append(
+                Paragraph(
+                    "<b>Monkey D. Luffy AI</b>",
+                    styles["Normal"]
+                )
+            )
+
+            story.append(
+                Paragraph(content, ai_style)
+            )
+
+        story.append(Spacer(1, 10))
 
     document.build(story)
 
@@ -316,20 +421,28 @@ def make_pdf(messages):
 
 with st.sidebar:
 
-    st.markdown(
-        """
-        <h2 style="color:#2563eb; margin-bottom:0;">
+    st.markdown("""
+    <div style="padding: 5px 0 12px 0;">
+        <h2 style="
+            color: #2563eb;
+            font-size: 23px;
+            margin: 0;
+            font-weight: 750;
+        ">
             🏴‍☠️ Monkey D. Luffy
         </h2>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.caption("Your personal AI assistant")
+        <p style="
+            color: #777;
+            font-size: 13px;
+            margin-top: 5px;
+        ">
+            Your personal AI assistant
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.divider()
 
-    # New chat
     if st.button("＋ New Chat", use_container_width=True):
 
         start_new_chat()
@@ -337,18 +450,20 @@ with st.sidebar:
 
     st.divider()
 
-    # Search conversations
-    st.markdown("### 🔎 Search Conversations")
+    st.markdown("### 🔎 Search Chats")
 
     search_query = st.text_input(
         "Search",
-        placeholder="Search your chats...",
+        placeholder="Search conversations...",
         label_visibility="collapsed"
     )
 
     if search_query.strip():
+
         chats = db.search_chats(search_query.strip())
+
     else:
+
         chats = db.get_chats()
 
     st.markdown("### Recent Chats")
@@ -358,8 +473,8 @@ with st.sidebar:
         for saved_chat_id, title in chats:
 
             if st.button(
-                f"💬 {title}",
-                key=f"open_chat_{saved_chat_id}",
+                f"💬  {title}",
+                key=f"open_{saved_chat_id}",
                 use_container_width=True
             ):
 
@@ -367,43 +482,42 @@ with st.sidebar:
                 st.rerun()
 
     else:
+
         st.caption("No conversations found.")
 
     st.divider()
 
-    # Current chat controls
     if st.session_state.chat_id is not None:
 
         st.markdown("### Chat Settings")
 
-        current_chats = db.get_chats()
-
         current_title = "New Chat"
 
-        for saved_chat_id, title in current_chats:
+        for saved_chat_id, title in db.get_chats():
+
             if saved_chat_id == st.session_state.chat_id:
+
                 current_title = title
                 break
 
-        # Rename chat
         new_title = st.text_input(
-            "Rename Conversation",
+            "Conversation name",
             value=current_title,
-            key=f"rename_input_{st.session_state.chat_id}"
+            key=f"rename_{st.session_state.chat_id}"
         )
 
         if st.button("Save Name", use_container_width=True):
 
             if new_title.strip():
+
                 db.rename_chat(
                     st.session_state.chat_id,
                     new_title.strip()
                 )
 
-                st.success("Chat name updated!")
+                st.success("Name updated!")
                 st.rerun()
 
-        # Clear chat
         if st.button("🧹 Clear Current Chat", use_container_width=True):
 
             db.clear_messages(st.session_state.chat_id)
@@ -413,7 +527,6 @@ with st.sidebar:
 
             st.rerun()
 
-        # Delete chat
         if st.button("🗑️ Delete Current Chat", use_container_width=True):
 
             db.delete_chat(st.session_state.chat_id)
@@ -426,15 +539,15 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Powered by Groq AI")
+    st.caption("⚡ Powered by Groq AI")
 
 
 # ==========================================
-# 8. MAIN CHAT AREA
+# 8. CREATE CHAT IF NEEDED
 # ==========================================
 
-# Create first chat if needed
 if st.session_state.chat_id is None:
+
     start_new_chat()
 
 
@@ -444,27 +557,36 @@ if st.session_state.chat_id is None:
 
 if not st.session_state.messages:
 
+    st.markdown("<br><br>", unsafe_allow_html=True)
+
     if IMAGE_PATH.exists():
 
         left, center, right = st.columns([1, 2, 1])
 
         with center:
-            st.markdown("<br><br>", unsafe_allow_html=True)
 
             st.image(
                 str(IMAGE_PATH),
-                width=300
+                width=350
             )
+
+        st.markdown(
+            '<div class="welcome-title">Monkey D. Luffy</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            '<div class="welcome-subtitle">Your AI adventure starts here.</div>',
+            unsafe_allow_html=True
+        )
 
     else:
 
-        st.warning(
-            "Luffy image not found. Please check the images folder."
-        )
+        st.warning("Luffy image not found. Check your images folder.")
 
 
 # ==========================================
-# 10. DISPLAY CHAT MESSAGES
+# 10. DISPLAY MESSAGES
 # ==========================================
 
 latest_user_index = None
@@ -482,23 +604,18 @@ for index, message in enumerate(st.session_state.messages):
 
     if role == "user":
 
-        left, right = st.columns([1, 4])
+        # USER MESSAGE: RIGHT SIDE
+        left, right = st.columns([1, 5])
 
         with right:
 
             st.markdown(
-                '<div class="user-bubble">',
+                '<div class="user-bubble">'
+                + html.escape(content).replace("\n", "<br/>")
+                + '</div>',
                 unsafe_allow_html=True
             )
 
-            st.markdown(content)
-
-            st.markdown(
-                '</div>',
-                unsafe_allow_html=True
-            )
-
-            # Edit latest user message
             if index == latest_user_index:
 
                 if st.button(
@@ -511,25 +628,21 @@ for index, message in enumerate(st.session_state.messages):
 
     else:
 
-        left, right = st.columns([4, 1])
+        # AI MESSAGE: LEFT SIDE WITH LUFFY IMAGE
+        left, right = st.columns([5, 1])
 
         with left:
 
-            st.markdown(
-                '<div class="assistant-bubble">',
-                unsafe_allow_html=True
-            )
+            with st.chat_message(
+                "assistant",
+                avatar=AVATAR
+            ):
 
-            st.markdown(content)
-
-            st.markdown(
-                '</div>',
-                unsafe_allow_html=True
-            )
+                st.markdown(content)
 
 
 # ==========================================
-# 11. EDIT MESSAGE AND REGENERATE
+# 11. EDIT MESSAGE
 # ==========================================
 
 edit_index = st.session_state.edit_message_index
@@ -550,15 +663,8 @@ if edit_index is not None:
             height=120
         )
 
-        save_edit = st.form_submit_button(
-            "Save & Regenerate",
-            use_container_width=True
-        )
-
-        cancel_edit = st.form_submit_button(
-            "Cancel",
-            use_container_width=True
-        )
+        save_edit = st.form_submit_button("Save & Regenerate")
+        cancel_edit = st.form_submit_button("Cancel")
 
     if cancel_edit:
 
@@ -569,19 +675,16 @@ if edit_index is not None:
 
         if edited_message.strip():
 
-            # Update message in database
             db.update_message(
                 st.session_state.chat_id,
                 edit_index,
                 edited_message.strip()
             )
 
-            # Update message in session
             st.session_state.messages[edit_index]["content"] = (
                 edited_message.strip()
             )
 
-            # Remove previous AI response
             if (
                 st.session_state.messages
                 and st.session_state.messages[-1]["role"] == "assistant"
@@ -594,7 +697,6 @@ if edit_index is not None:
                 st.session_state.messages.pop()
 
             st.session_state.edit_message_index = None
-
             st.rerun()
 
 
@@ -608,7 +710,6 @@ user_input = st.chat_input(
 
 if user_input:
 
-    # Save first message as chat title
     if len(st.session_state.messages) == 0:
 
         db.rename_chat(
@@ -616,7 +717,6 @@ if user_input:
             user_input.strip()[:40]
         )
 
-    # Save user message
     db.save_message(
         st.session_state.chat_id,
         "user",
@@ -628,26 +728,19 @@ if user_input:
         "content": user_input
     })
 
-    # Show user message
-    with st.chat_message("user"):
-        st.markdown(user_input)
-
-    # Generate AI response
     generate_response()
 
     st.rerun()
 
 
 # ==========================================
-# 13. REGENERATE LATEST AI RESPONSE
+# 13. REGENERATE RESPONSE
 # ==========================================
 
 if (
     st.session_state.messages
     and st.session_state.messages[-1]["role"] == "assistant"
 ):
-
-    st.divider()
 
     if st.button("🔄 Regenerate Response"):
 
@@ -676,11 +769,9 @@ if st.session_state.messages:
 
     with col1:
 
-        txt_data = make_txt(st.session_state.messages)
-
         st.download_button(
-            label="📄 Download TXT",
-            data=txt_data,
+            "📄 Download TXT",
+            data=make_txt(st.session_state.messages),
             file_name="Monkey_D_Luffy_Conversation.txt",
             mime="text/plain",
             use_container_width=True
@@ -690,16 +781,14 @@ if st.session_state.messages:
 
         try:
 
-            pdf_data = make_pdf(st.session_state.messages)
-
             st.download_button(
-                label="📕 Download PDF",
-                data=pdf_data,
+                "📕 Download PDF",
+                data=make_pdf(st.session_state.messages),
                 file_name="Monkey_D_Luffy_Conversation.pdf",
                 mime="application/pdf",
                 use_container_width=True
             )
 
-        except Exception as e:
+        except Exception as error:
 
-            st.error(f"PDF Error: {e}")
+            st.error(f"PDF Error: {error}")
